@@ -163,9 +163,9 @@ On the offering's `token_pairs` row in the marketplace catalogue:
 2. `issuance_venue_contract = <the address from step 3>`
 3. `primary_market = true` (opens the sale — do this last)
 
-> ⚠️ The script's console message still says `primary_sale_contract`. That predates AO-804. Use
-> **`issuance_venue_contract`**. `primary_sale_contract` is the indexer's delivery-token override,
-> and a venue address there silently repoints the token the indexer watches.
+> ⚠️ Use **`issuance_venue_contract`**, as the script's console message says. Never
+> `primary_sale_contract`: that column is the indexer's delivery-token override, and a venue address
+> there silently repoints the token the indexer watches.
 
 ### 4.4 If you deployed with cap `0`
 
