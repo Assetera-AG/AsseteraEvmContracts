@@ -6,7 +6,7 @@
 **Meta-tx:** ERC-2771 (see [Actor resolution](#actor-resolution-erc-2771-meta-tx) — do not key identity off `tx.from`)
 **Source of truth:** `src/AsseteraECS.sol`. This document is generated from that file directly (event/error signatures hashed independently), not from the checked-in `abi/AsseteraECS.json`, which is stale — see [Schema versioning](#schema-versioning--breaking-change) below.
 **Second contract:** the primary market is `AsseteraPrimarySales` (`src/primary/AsseteraPrimarySales.sol`) — a **separate proxy at a separate address**, with its own EIP-712 domain, its own roles, its own nonce namespaces and its own events. Its event set is documented in [§4 · Primary sales](#primary-sales--a-second-contract-at-a-second-address). ⚠️ **Do not point one address filter at every event in this document.**
-**Third kind of address:** each of our own primary offerings has its own **per-offering sale contract**, `AsseteraIssuanceVenue` — one deployment per token, not upgradeable, not in any deployment manifest, discovered from the catalogue's `primary_sale_contract` column. Its events are documented in [§4 · Issuance venues](#issuance-venues--a-third-kind-of-address-one-per-offering). A settlement is fully described by the router's `PrimarySettled` whether the venue is ours or a third party's, so subscribing to venues is a reconciliation choice rather than a requirement.
+**Third kind of address:** each of our own primary offerings has its own **per-offering sale contract**, `AsseteraIssuanceVenue` — one deployment per token, not upgradeable, not in any deployment manifest, discovered from the catalogue's `issuance_venue_contract` column. ⚠️ Not `primary_sale_contract`: that column is the indexer's delivery-token override, so an address there replaces the token the indexer watches. Its events are documented in [§4 · Issuance venues](#issuance-venues--a-third-kind-of-address-one-per-offering). A settlement is fully described by the router's `PrimarySettled` whether the venue is ours or a third party's, so subscribing to venues is a reconciliation choice rather than a requirement.
 
 ### Addresses
 
@@ -1091,9 +1091,13 @@ Four things follow for an indexer:
 
 - **There is no fixed address list.** Unlike the exchange and the router, venues are created as
   offerings are onboarded. The authority for "which address is the sale contract for this
-  offering" is the catalogue's `primary_sale_contract` column, not this document and not a
+  offering" is the catalogue's `issuance_venue_contract` column, not this document and not a
   deployment manifest. A venue address never appears in
-  `packages/sdk/src/deployments/<chainId>.json`.
+  `packages/sdk/src/deployments/<chainId>.json`. ⚠️ It is **not** the catalogue's
+  `primary_sale_contract` column. That column is the indexer's delivery-token override: the token
+  the indexer watches is `primary_sale_contract` when it is set, else the asset's own contract
+  address. A venue address there puts the venue on the ERC-20 watch-list in place of the token, and
+  the indexer stops watching the asset that holders actually hold.
 - **It is NOT a proxy and is NOT upgradeable.** The address is the implementation. A new price
   band, a different shape, or a second round means a **new venue at a new address**, with the old
   one paused. Do not assume an address's behaviour is stable by upgrading; assume it is stable
